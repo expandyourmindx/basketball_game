@@ -1,17 +1,42 @@
 /* =====================================================================
-   MOBILE HYGIENE & BASE LAYOUT
+   THEME — SINGLE SOURCE OF TRUTH
+   Edit colors, fonts, borders, and hard shadows here.
    ===================================================================== */
 :root {
+  /* Palette */
+  --color-black: #111111;
+  --color-chalk: #F2F2F2;
+  --color-amber: #FFB000;
+  --color-swish: #8A2BE2;
+  --color-make: #22C55E;
+  --color-miss: rgba(242, 242, 242, 0.35);
+  --color-shadow: #000000;
+
+  /* Typography */
+  --font-display: "Archivo Narrow", sans-serif;
+  --font-digits: "DSEG7 Classic", "Archivo Narrow", monospace;
+
+  /* Geometry & Hard Offset Shadows */
+  --border-width: 3px;
+  --rule-width: 2px;
+  --shadow-offset: 6px;
+  --shadow-press: 4px;
+  --shadow-hard: var(--shadow-offset) var(--shadow-offset) 0 var(--color-shadow);
+  --shadow-none: 0 0 0 var(--color-shadow);
+
+  /* Safe-area insets */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-  --bg-color: #111827;
-  --text-color: #f9fafb;
 }
 
+/* =====================================================================
+   BASE LAYOUT & HARD-EDGED RESET
+   ===================================================================== */
 * {
   box-sizing: border-box;
+  border-radius: 0;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -24,9 +49,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background-color: var(--color-black);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-weight: 700;
   overscroll-behavior: none;
   touch-action: none;
 }
@@ -47,7 +73,7 @@ canvas {
   touch-action: none;
 }
 
-/* Minimal Pass 1 HUD shell respecting safe-area insets */
+/* HUD shell (full styling in Pass 2) */
 #hud-layer {
   position: fixed;
   inset: 0;
@@ -59,29 +85,57 @@ canvas {
   justify-content: space-between;
 }
 
+/* Top arcade scoreboard strip */
 .hud-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: stretch;
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-.hud-pill {
-  background: rgba(17, 24, 39, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  padding: 6px 12px;
-  border-radius: 999px;
+.hud-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-right: var(--rule-width) solid var(--color-chalk);
+}
+
+.hud-score-cell {
+  flex: 1;
+  justify-content: center;
+}
+
+.hud-label {
+  font-family: var(--font-display);
   font-size: 13px;
+  color: var(--color-chalk);
+  text-transform: uppercase;
+}
+
+.hud-value {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-amber);
+  text-transform: uppercase;
+}
+
+.hud-digits {
+  font-family: var(--font-digits);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-amber);
 }
 
 .hud-top-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 10px;
 }
 
 .hud-icon-btn {
@@ -92,23 +146,22 @@ canvas {
   width: 34px;
   height: 34px;
   padding: 0;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(17, 24, 39, 0.65);
-  color: #f9fafb;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  border: var(--border-width) solid var(--color-chalk);
+  background: var(--color-black);
+  color: var(--color-chalk);
+  box-shadow: 3px 3px 0 var(--color-shadow);
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .hud-icon-btn:active {
-  transform: scale(0.92);
+  transform: translate(var(--shadow-press), var(--shadow-press));
+  box-shadow: var(--shadow-none);
 }
 
 .hud-icon-btn.muted {
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--color-amber);
+  border-color: var(--color-amber);
 }
 
 .hud-bottom {
@@ -117,17 +170,16 @@ canvas {
 }
 
 .pass-badge {
-  background: rgba(17, 24, 39, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
   padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 12px;
-  color: rgba(249, 250, 251, 0.9);
+  font-size: 13px;
+  color: var(--color-chalk);
   text-align: center;
 }
 
 /* =====================================================================
-   PASS 2: TIMING METER (lower third)
+   TIMING METER (lower third)
    ===================================================================== */
 #meter-wrapper {
   position: fixed;
@@ -146,11 +198,10 @@ canvas {
   position: relative;
   width: min(100%, 420px);
   height: 36px;
-  border-radius: 999px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.28);
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: var(--color-miss);
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
 }
 
 .meter-zone {
@@ -161,41 +212,35 @@ canvas {
 }
 
 #zone-make {
-  background: rgba(34, 197, 94, 0.92);
-  border-left: 1px solid rgba(255, 255, 255, 0.35);
-  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  background: var(--color-make);
+  border-left: var(--rule-width) solid var(--color-black);
+  border-right: var(--rule-width) solid var(--color-black);
 }
 
 #zone-swish {
-  background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%);
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.65);
+  background: var(--color-swish);
 }
 
 #meter-indicator {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 5px;
-  margin-left: -2.5px;
-  background: #ffffff;
-  border-radius: 999px;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 3px rgba(0, 0, 0, 0.8);
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: var(--color-chalk);
   will-change: left;
 }
 
-/* Meter slice streak spawned at stop position on valid tap */
 .meter-slice {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  top: 0;
+  bottom: 0;
   pointer-events: none;
-  border-radius: 999px;
   transform: translateX(-50%);
   will-change: opacity, transform;
   z-index: 4;
 }
 
-/* Full-screen additive-feeling flash overlay for swish / bonus swish */
 #screen-flash {
   position: fixed;
   inset: 0;
@@ -206,12 +251,12 @@ canvas {
 }
 
 #meter-hint {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  color: var(--color-chalk);
+  background: var(--color-black);
+  border: var(--rule-width) solid var(--color-chalk);
+  padding: 4px 10px;
 }
 
 #meter-toast {
@@ -219,19 +264,17 @@ canvas {
   bottom: calc(100% + 14px);
   left: 50%;
   transform: translateX(-50%) translateY(6px);
-  background: rgba(24, 24, 27, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #fde047;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  background: var(--color-amber);
+  border: var(--border-width) solid var(--color-black);
+  color: var(--color-black);
+  font-size: 15px;
+  font-weight: 700;
   padding: 6px 14px;
-  border-radius: 999px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.12s linear, transform 0.12s linear;
+  box-shadow: var(--shadow-hard);
 }
 
 #meter-toast.show {
@@ -240,7 +283,7 @@ canvas {
 }
 
 /* =====================================================================
-   PASS 4: RESULT POP, BONUS BANNER, START SCREEN & SUMMARY CARD
+   RESULT POP, BONUS BANNER, START SCREEN & SUMMARY CARD
    ===================================================================== */
 #result-pop {
   position: fixed;
@@ -248,12 +291,13 @@ canvas {
   left: 50%;
   transform: translate(-50%, -50%) scale(0.5);
   font-size: clamp(40px, 12vw, 64px);
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: 700;
   text-transform: uppercase;
+  padding: 8px 20px;
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
   opacity: 0;
   pointer-events: none;
-  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
   z-index: 20;
 }
 
@@ -262,17 +306,18 @@ canvas {
 }
 
 #result-pop.swish {
-  color: #c084fc;
-  text-shadow: 0 0 24px rgba(168, 85, 247, 0.85), 0 6px 20px rgba(0, 0, 0, 0.7);
+  background: var(--color-swish);
+  color: var(--color-chalk);
 }
 
 #result-pop.make {
-  color: #4ade80;
-  text-shadow: 0 0 20px rgba(34, 197, 94, 0.75), 0 6px 20px rgba(0, 0, 0, 0.7);
+  background: var(--color-make);
+  color: var(--color-black);
 }
 
 #result-pop.miss {
-  color: #ffffff;
+  background: var(--color-black);
+  color: var(--color-miss);
 }
 
 @keyframes popLabel {
@@ -280,21 +325,21 @@ canvas {
     opacity: 0;
     transform: translate(-50%, -44%) scale(0.45);
   }
-  18% {
+  16% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.16);
   }
-  32% {
+  30% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.0);
   }
-  78% {
+  82% {
     opacity: 1;
-    transform: translate(-50%, -54%) scale(1.0);
+    transform: translate(-50%, -50%) scale(1.0);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -62%) scale(0.92);
+    transform: translate(-50%, -50%) scale(0.95);
   }
 }
 
@@ -303,12 +348,11 @@ canvas {
   top: 40%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.7);
-  background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 18px;
+  background: var(--color-swish);
+  border: var(--border-width) solid var(--color-chalk);
   padding: 14px 28px;
   text-align: center;
-  box-shadow: 0 12px 36px rgba(147, 51, 234, 0.65);
+  box-shadow: var(--shadow-hard);
   opacity: 0;
   pointer-events: none;
   z-index: 25;
@@ -319,18 +363,15 @@ canvas {
 }
 
 #bonus-banner .bonus-title {
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-amber);
 }
 
 #bonus-banner .bonus-sub {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-chalk);
   margin-top: 2px;
 }
 
@@ -339,21 +380,21 @@ canvas {
     opacity: 0;
     transform: translate(-50%, -45%) scale(0.6);
   }
-  20% {
+  18% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.08);
   }
-  35% {
+  32% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.0);
   }
-  80% {
+  84% {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1.0);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -54%) scale(0.92);
+    transform: translate(-50%, -50%) scale(0.94);
   }
 }
 
@@ -365,9 +406,7 @@ canvas {
   justify-content: center;
   padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right))
     calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
-  background: rgba(17, 12, 34, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(17, 17, 17, 0.84);
   z-index: 40;
   pointer-events: auto;
 }
@@ -378,87 +417,105 @@ canvas {
 
 .overlay-card {
   width: min(100%, 340px);
-  background: rgba(26, 20, 48, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 22px;
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
   padding: 24px 20px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-hard);
 }
 
 .overlay-title {
-  margin: 0 0 6px;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-amber);
 }
 
 .overlay-sub {
   margin: 0 0 20px;
-  font-size: 13px;
-  color: rgba(249, 250, 251, 0.78);
-  line-height: 1.4;
+  font-size: 15px;
+  color: var(--color-chalk);
+  line-height: 1.35;
 }
 
 .primary-btn {
   width: 100%;
-  border: none;
-  border-radius: 14px;
+  border: var(--border-width) solid var(--color-chalk);
   padding: 14px 18px;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
   text-transform: uppercase;
-  color: #ffffff;
-  background: linear-gradient(135deg, #f97316 0%, #db2777 100%);
-  box-shadow: 0 8px 20px rgba(219, 39, 119, 0.45);
+  color: var(--color-black);
+  background: var(--color-amber);
+  box-shadow: var(--shadow-hard);
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .primary-btn:active {
-  transform: scale(0.97);
+  transform: translate(var(--shadow-press), var(--shadow-press));
+  box-shadow: var(--shadow-none);
 }
 
 .summary-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   margin: 16px 0 18px;
   text-align: left;
+  border-top: var(--rule-width) solid var(--color-chalk);
 }
 
 .summary-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 14px;
+  padding: 10px 4px;
+  border-bottom: var(--rule-width) solid var(--color-chalk);
+  font-size: 16px;
   font-weight: 700;
 }
 
-.summary-row .tag-swish { color: #c084fc; }
-.summary-row .tag-make { color: #4ade80; }
-.summary-row .tag-miss { color: rgba(255, 255, 255, 0.85); }
+.summary-row .row-label {
+  font-family: var(--font-display);
+  color: var(--color-chalk);
+  text-transform: uppercase;
+}
+
+.summary-row .row-outcome {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.summary-row .row-pts {
+  font-family: var(--font-digits);
+  font-size: 15px;
+}
+
+.summary-row .tag-swish { color: var(--color-swish); }
+.summary-row .tag-make { color: var(--color-make); }
+.summary-row .tag-miss { color: var(--color-miss); }
 
 .summary-total {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   padding: 12px 4px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  font-weight: 800;
+  font-weight: 700;
+  font-size: 18px;
 }
 
 .summary-total .score-val {
+  font-family: var(--font-digits);
   font-size: 32px;
-  color: #ffd166;
+  color: var(--color-amber);
 }
 
 /* =====================================================================
-   PASS 5: TUNING PANEL OVERLAY
+   TUNING PANEL OVERLAY
    ===================================================================== */
 .tuning-card {
   width: min(100%, 380px);
@@ -478,37 +535,41 @@ canvas {
 
 .tuning-title {
   margin: 0;
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-amber);
 }
 
 .tuning-close-btn {
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f9fafb;
-  border-radius: 10px;
+  border: var(--border-width) solid var(--color-chalk);
+  background: var(--color-black);
+  color: var(--color-chalk);
   padding: 6px 12px;
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: 15px;
   font-weight: 700;
+  box-shadow: var(--shadow-hard);
   cursor: pointer;
   touch-action: manipulation;
+}
+
+.tuning-close-btn:active {
+  transform: translate(var(--shadow-press), var(--shadow-press));
+  box-shadow: var(--shadow-none);
 }
 
 .tuning-group {
   margin-bottom: 14px;
   padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--color-black);
+  border: var(--rule-width) solid var(--color-chalk);
 }
 
 .tuning-group-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 14px;
+  font-weight: 700;
   text-transform: uppercase;
-  color: #ffd166;
+  color: var(--color-amber);
   margin-bottom: 8px;
 }
 
@@ -526,14 +587,14 @@ canvas {
 .slider-label-row {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(249, 250, 251, 0.88);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-chalk);
 }
 
 .slider-val {
   font-variant-numeric: tabular-nums;
-  color: #c084fc;
+  color: var(--color-amber);
   font-weight: 700;
 }
 
@@ -541,7 +602,7 @@ canvas {
   width: 100%;
   height: 22px;
   margin: 0;
-  accent-color: #a855f7;
+  accent-color: var(--color-amber);
   cursor: pointer;
   touch-action: pan-y;
 }
@@ -550,7 +611,7 @@ canvas {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   padding: 4px 0;
   cursor: pointer;
@@ -559,7 +620,7 @@ canvas {
 .toggle-row input {
   width: 18px;
   height: 18px;
-  accent-color: #4ade80;
+  accent-color: var(--color-make);
 }
 
 .tuning-actions {
@@ -570,20 +631,21 @@ canvas {
 
 .secondary-btn {
   flex: 1;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
+  border: var(--border-width) solid var(--color-chalk);
   padding: 12px 14px;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background: rgba(147, 51, 234, 0.35);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-chalk);
+  background: var(--color-swish);
+  box-shadow: var(--shadow-hard);
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .secondary-btn:active {
-  transform: scale(0.97);
+  transform: translate(var(--shadow-press), var(--shadow-press));
+  box-shadow: var(--shadow-none);
 }
 
 /* =====================================================================

@@ -39,7 +39,7 @@ export function startSplashTimer() {
 
 export function updateScoreHUD() {
   if (hudScoreEl) {
-    hudScoreEl.textContent = "SCORE " + roundState.score;
+    hudScoreEl.textContent = String(roundState.score);
   }
 }
 
@@ -72,16 +72,16 @@ export function showSummaryCard() {
       row.className = "summary-row";
       const cls = "tag-" + item.displayOutcome.toLowerCase();
       row.innerHTML =
-        "<span>" +
+        '<span class="row-label">' +
         item.label +
         "</span>" +
-        '<span class="' +
+        '<span class="row-outcome ' +
         cls +
         '">' +
         item.displayOutcome +
-        " (" +
+        ' <span class="row-pts">(' +
         item.ptsLabel +
-        ")</span>";
+        ")</span></span>";
       summaryRowsEl.appendChild(row);
     });
   }

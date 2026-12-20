@@ -30,6 +30,13 @@ const screenFlash = {
   maxOpacity: 0,
 };
 
+const PALETTE = {
+  chalk: 0xf2f2f2,
+  amber: 0xffb000,
+  swish: 0x8a2be2,
+  make: 0x22c55e,
+};
+
 export function spawnMeterSlice(pos, outcome) {
   if (!meterBarEl) return;
   const slice = document.createElement("div");
@@ -42,30 +49,21 @@ export function spawnMeterSlice(pos, outcome) {
 
   if (outcome === "swish") {
     widthPx = CONFIG.fx.sliceWidthSwish;
-    slice.style.background =
-      "linear-gradient(180deg, #f3e8ff 0%, #c084fc 50%, #f3e8ff 100%)";
-    slice.style.boxShadow =
-      "0 0 18px 4px rgba(192, 132, 252, 0.95), 0 0 6px #ffffff";
-    scaleY = 1.25;
+    slice.style.background = "#8A2BE2";
+    scaleY = 1.0;
   } else if (outcome === "make") {
     widthPx = CONFIG.fx.sliceWidthMake;
-    slice.style.background =
-      "linear-gradient(180deg, #dcfce7 0%, #4ade80 50%, #dcfce7 100%)";
-    slice.style.boxShadow = "0 0 10px 2px rgba(74, 222, 128, 0.85)";
-    scaleY = 1.1;
+    slice.style.background = "#22C55E";
+    scaleY = 1.0;
   } else if (outcome === "nearMissEarly" || outcome === "nearMissLate") {
-    // Dull white flick, noticeably smaller than a make slice
     widthPx = CONFIG.fx.sliceWidthNearMiss;
     duration = CONFIG.fx.sliceDuration * 0.72;
-    slice.style.background = "rgba(226, 232, 240, 0.55)";
-    slice.style.boxShadow = "none";
-    scaleY = 0.65;
+    slice.style.background = "rgba(242, 242, 242, 0.35)";
+    scaleY = 1.0;
   } else {
-    // Translucent white streak for regular miss
     widthPx = CONFIG.fx.sliceWidthMiss;
-    slice.style.background = "rgba(255, 255, 255, 0.55)";
-    slice.style.boxShadow = "0 0 6px rgba(255, 255, 255, 0.35)";
-    scaleY = 0.92;
+    slice.style.background = "rgba(242, 242, 242, 0.35)";
+    scaleY = 1.0;
   }
 
   slice.style.width = widthPx + "px";
@@ -122,7 +120,7 @@ export function triggerMadeShotFx(outcome, isBonus) {
     hoopFx.active = true;
     hoopFx.elapsed = 0;
     hoopFx.duration = cfg.duration;
-    hoopFx.color.setHex(cfg.color);
+    hoopFx.color.setHex(PALETTE.make);
     hoopFx.rimIntensity = cfg.rimEmissive;
     hoopFx.squareIntensity = 0;
     hoopFx.glowScale = cfg.glowScale;
@@ -133,27 +131,27 @@ export function triggerMadeShotFx(outcome, isBonus) {
     hoopFx.active = true;
     hoopFx.elapsed = 0;
     hoopFx.duration = cfg.duration;
-    hoopFx.color.setHex(cfg.color);
+    hoopFx.color.setHex(PALETTE.swish);
     hoopFx.rimIntensity = cfg.rimEmissive;
     hoopFx.squareIntensity = cfg.squareEmissive;
     hoopFx.glowScale = cfg.glowScale;
     hoopFx.glowOpacity = cfg.glowOpacity;
     hoopFx.isBonus = false;
 
-    triggerScreenFlash("rgba(192, 132, 252, 1)", cfg.flashOpacity, cfg.flashDuration);
+    triggerScreenFlash("rgba(138, 43, 226, 1)", cfg.flashOpacity, cfg.flashDuration);
   } else if (outcome === "swish" && isBonus) {
     const cfg = CONFIG.fx.bonusSwish;
     hoopFx.active = true;
     hoopFx.elapsed = 0;
     hoopFx.duration = cfg.duration;
-    hoopFx.color.setHex(cfg.goldColor);
+    hoopFx.color.setHex(PALETTE.amber);
     hoopFx.rimIntensity = cfg.rimEmissive;
     hoopFx.squareIntensity = cfg.squareEmissive;
     hoopFx.glowScale = cfg.glowScale;
     hoopFx.glowOpacity = cfg.glowOpacity;
     hoopFx.isBonus = true;
 
-    triggerScreenFlash("rgba(255, 209, 102, 1)", cfg.flashOpacity, cfg.flashDuration);
+    triggerScreenFlash("rgba(255, 176, 0, 1)", cfg.flashOpacity, cfg.flashDuration);
     spawnSparkleBurst();
   }
 }

@@ -141,9 +141,8 @@ export function initScene() {
   renderer.setSize(w, h, false);
 
   scene = new THREE.Scene();
-  // Twilight carnival sky + subtle atmospheric fog
-  scene.background = new THREE.Color(0x1b1538);
-  scene.fog = new THREE.Fog(0x1b1538, 12, 28);
+  // Dark scoreboard backdrop, no fog
+  scene.background = new THREE.Color(0x111111);
 
   camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 60);
   camera.position.set(
@@ -169,38 +168,38 @@ export function initScene() {
   warmAccentLight.position.set(2.6, 3.8, -2.5);
   scene.add(warmAccentLight);
 
-  // Ground / boardwalk deck
+  // Ground / warm hardwood court
   const floorGeo = new THREE.PlaneGeometry(24, 24);
-  const floor = new THREE.Mesh(floorGeo, makeFlatMat(0x3a261e));
+  const floor = new THREE.Mesh(floorGeo, makeFlatMat(0x9c6b3f));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0;
   scene.add(floor);
 
-  // Painted carnival lane runner leading to the booth
+  // Warm hardwood painted lane leading to the booth
   const runner = new THREE.Mesh(
     new THREE.PlaneGeometry(2.6, 9.0),
-    makeFlatMat(0x8f2d56)
+    makeFlatMat(0xb5834d)
   );
   runner.rotation.x = -Math.PI / 2;
   runner.position.set(0, 0.01, -1.0);
   scene.add(runner);
 
   const stripeLeft = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.12, 9.0),
-    makeFlatMat(0xffd166)
+    new THREE.PlaneGeometry(0.1, 9.0),
+    makeFlatMat(0xf2f2f2)
   );
   stripeLeft.rotation.x = -Math.PI / 2;
-  stripeLeft.position.set(-1.18, 0.015, -1.0);
+  stripeLeft.position.set(-1.25, 0.015, -1.0);
   scene.add(stripeLeft);
 
   const stripeRight = stripeLeft.clone();
-  stripeRight.position.x = 1.18;
+  stripeRight.position.x = 1.25;
   scene.add(stripeRight);
 
-  // Free-throw line mark
+  // Crisp chalk-white free-throw line mark
   const ftLine = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.48, 0.1),
-    makeFlatMat(0xfef3c7)
+    new THREE.PlaneGeometry(2.6, 0.1),
+    makeFlatMat(0xf2f2f2)
   );
   ftLine.rotation.x = -Math.PI / 2;
   ftLine.position.set(0, 0.02, 0.8);
@@ -351,10 +350,10 @@ export function initScene() {
   hoopGlowSprite = buildHoopGlowSprite();
   scene.add(hoopGlowSprite);
 
-  // Pre-allocate low-poly sparkle particles for Bonus Swish
+  // Pre-allocate low-poly sparkle particles for Bonus Swish (palette colors)
   for (let i = 0; i < CONFIG.fx.bonusSwish.sparkleCount; i++) {
     const pMat = new THREE.MeshBasicMaterial({
-      color: i % 2 === 0 ? CONFIG.fx.bonusSwish.goldColor : CONFIG.fx.bonusSwish.color,
+      color: i % 2 === 0 ? 0xffb000 : 0x8a2be2,
       transparent: true,
       opacity: 0,
     });

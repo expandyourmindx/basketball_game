@@ -1,4 +1,4 @@
-# Carnival Free Throw
+# Carnival Free Throw (`v0.9.0`)
 
 A lightweight 3D basketball free throw game built with plain HTML, CSS, ES modules, and Three.js (loaded via CDN import map). No build step required—ready for GitHub Pages or any static server.
 

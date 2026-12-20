@@ -47,9 +47,10 @@ export function setMeterHint(text) {
 }
 
 export function setHudThrowLabel(text) {
-  if (hudThrowEl) {
-    hudThrowEl.textContent = text;
-  }
+  if (!hudThrowEl) return;
+  hudThrowEl.textContent = text;
+  const isWord = /[A-Za-z]/.test(text);
+  hudThrowEl.classList.toggle("hud-digits", !isWord);
 }
 
 export function showMeterToast(msg) {
