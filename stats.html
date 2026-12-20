@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contest Stats — Free Throw 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/stats.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="stats-shell">
+    <header class="stats-header">
+      <div class="stats-title-wrap">
+        <h1 class="stats-title">Contest Stats</h1>
+        <div class="stats-sub">Read-only arcade scoreboard &bull; live from Supabase</div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-amber" href="./">Back to Game</a>
+        <button id="refresh-btn" class="btn" type="button">Refresh</button>
+        <button id="csv-btn" class="btn btn-swish" type="button">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <button class="btn btn-filter active" data-range="all" type="button">Full Month</button>
+        <button class="btn btn-filter" data-range="week" type="button">Last 7 Days</button>
+        <button class="btn btn-filter" data-range="today" type="button">Today</button>
+      </div>
+      <div id="stats-status" class="status-note">Loading...</div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Rounds Played</div>
+        <div class="kpi-value" id="kpi-rounds">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Points</div>
+        <div class="kpi-value" id="kpi-points">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Overall Swish %</div>
+        <div class="kpi-value" id="kpi-swish">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bonus Unlocks</div>
+        <div class="kpi-value" id="kpi-bonus">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Superlatives &amp; Honorable Mentions</h2>
+      <div id="awards-grid" class="awards-grid"></div>
+      <div id="hm-list" class="hm-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Full Standings</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th class="num">Total</th>
+              <th class="num">Rds</th>
+              <th class="num">Avg</th>
+              <th class="num">Best</th>
+              <th class="num">Swish%</th>
+              <th class="num">Make%</th>
+              <th class="num">Miss%</th>
+              <th class="num">Bonus</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body">
+            <tr><td colspan="10" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Recent Plays</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Player</th>
+              <th>Throws</th>
+              <th class="num">Score</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body">
+            <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/stats.js"></script>
+</body>
+</html>

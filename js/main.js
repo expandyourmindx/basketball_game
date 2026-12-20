@@ -5,13 +5,26 @@
 import { initAudioUI, unlockAudio } from "./audio.js";
 import { updateVisualFx, spawnMeterSlice } from "./fx.js";
 import {
+  getSelectedPlayerName,
   initHud,
+  openLeaderboardModal,
+  populatePlayerSelect,
+  setSaveStatus,
   showBonusBanner,
   showResultPop,
   showSummaryCard,
   startSplashTimer,
   updateScoreHUD,
 } from "./hud.js";
+import {
+  PLAYER_ROSTER,
+  PRACTICE_VALUE,
+  fetchLeaderboard,
+  generateRoundId,
+  getSavedPlayerName,
+  savePlayerName,
+  submitRound,
+} from "./leaderboard.js";
 import { initInput, resetPendingTap } from "./input.js";
 import {
   anchorSweep,
@@ -51,6 +64,7 @@ let gamePhase = "start"; // "start" | "playing" | "bonusBanner" | "summary"
 let isPaused = false;
 let lastTime = 0;
 let elapsedSimTime = 0;
+let currentRoundId = "";
 
 function resetMeter(index) {
   resetPendingTap();
@@ -59,16 +73,58 @@ function resetMeter(index) {
 }
 
 function resetRound() {
+  currentRoundId = generateRoundId();
+  setSaveStatus("", "");
   resetRoundState();
   updateScoreHUD();
   resetMeter(0);
   gamePhase = "playing";
 }
 
+function finishRoundAndSave() {
+  gamePhase = "summary";
+  showSummaryCard();
+
+  const playerName = getSelectedPlayerName() || getSavedPlayerName();
+  if (playerName === PRACTICE_VALUE) {
+    setSaveStatus("Practice round — not saved", "");
+    return;
+  }
+  if (!playerName) {
+    setSaveStatus("Pick a name on Start to save scores", "err");
+    return;
+  }
+
+  setSaveStatus("Saving score...", "");
+  submitRound({
+    roundId: currentRoundId,
+    playerName,
+    score: roundState.score,
+    results: roundState.results,
+    bonusResult: roundState.bonusResult,
+  }).then(function (res) {
+    if (res.ok) {
+      setSaveStatus("Saved for " + playerName, "ok");
+    } else {
+      setSaveStatus("Couldn't save (offline?)", "err");
+    }
+  });
+}
+
+async function handleOpenLeaderboard() {
+  const playerName = getSelectedPlayerName() || getSavedPlayerName();
+  openLeaderboardModal([], playerName, "Loading...");
+  const res = await fetchLeaderboard(30);
+  if (res.ok) {
+    openLeaderboardModal(res.rows, playerName, "");
+  } else {
+    openLeaderboardModal([], playerName, "Couldn't load leaderboard");
+  }
+}
+
 function advanceAfterShot() {
   if (roundState.onBonus) {
-    gamePhase = "summary";
-    showSummaryCard();
+    finishRoundAndSave();
     return;
   }
 
@@ -88,8 +144,7 @@ function advanceAfterShot() {
     setHudThrowLabel("BONUS");
     setMeterHint("Bonus throw unlocked!");
   } else {
-    gamePhase = "summary";
-    showSummaryCard();
+    finishRoundAndSave();
   }
 }
 
@@ -167,6 +222,10 @@ function bootstrap() {
 
   initAudioUI();
 
+  populatePlayerSelect(PLAYER_ROSTER, getSavedPlayerName(), PRACTICE_VALUE, function (name) {
+    savePlayerName(name);
+  });
+
   initHud({
     onStart() {
       unlockAudio();
@@ -175,6 +234,10 @@ function bootstrap() {
     onPlayAgain() {
       unlockAudio();
       resetRound();
+    },
+    onOpenLeaderboard() {
+      unlockAudio();
+      handleOpenLeaderboard();
     },
   });
 

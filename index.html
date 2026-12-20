@@ -23,7 +23,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+        "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm"
       }
     }
   </script>
@@ -130,7 +131,14 @@
       <p class="overlay-sub">
         3 shots per round. Make all 3 to unlock the Bonus throw for up to 120 points.
       </p>
-      <button id="start-btn" class="primary-btn" type="button">Start</button>
+      <div class="player-picker">
+        <label class="player-label" for="player-select">PLAYER</label>
+        <select id="player-select" class="player-select"></select>
+      </div>
+      <div class="overlay-actions">
+        <button id="start-btn" class="primary-btn" type="button">Start</button>
+        <button id="start-leaderboard-btn" class="secondary-btn" type="button">Leaderboard</button>
+      </div>
     </div>
   </div>
 
@@ -143,7 +151,25 @@
         <span>FINAL SCORE</span>
         <span class="score-val" id="summary-final-score">0</span>
       </div>
-      <button id="play-again-btn" class="primary-btn" type="button">Play Again</button>
+      <div id="summary-save-status" class="save-status"></div>
+      <div class="overlay-actions">
+        <button id="play-again-btn" class="primary-btn" type="button">Play Again</button>
+        <button id="summary-leaderboard-btn" class="secondary-btn" type="button">Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly leaderboard card -->
+  <div id="leaderboard-screen" class="overlay-screen hidden">
+    <div class="overlay-card leaderboard-card">
+      <div class="tuning-header">
+        <h2 class="tuning-title">Leaderboard</h2>
+        <button id="leaderboard-close-btn" class="tuning-close-btn" type="button">Close</button>
+      </div>
+      <div id="leaderboard-rows" class="leaderboard-rows"></div>
+      <div class="tuning-actions">
+        <a class="secondary-btn" href="stats.html" style="text-align: center; text-decoration: none;">Full Stats &amp; Awards</a>
+      </div>
     </div>
   </div>
 

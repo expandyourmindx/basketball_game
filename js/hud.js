@@ -9,11 +9,18 @@ const resultPopEl = document.getElementById("result-pop");
 const bonusBannerEl = document.getElementById("bonus-banner");
 const startScreenEl = document.getElementById("start-screen");
 const startBtnEl = document.getElementById("start-btn");
+const startLeaderboardBtnEl = document.getElementById("start-leaderboard-btn");
+const playerSelectEl = document.getElementById("player-select");
 const splashScreenEl = document.getElementById("splash-screen");
 const summaryScreenEl = document.getElementById("summary-screen");
 const summaryRowsEl = document.getElementById("summary-rows");
 const summaryFinalScoreEl = document.getElementById("summary-final-score");
+const summarySaveStatusEl = document.getElementById("summary-save-status");
+const summaryLeaderboardBtnEl = document.getElementById("summary-leaderboard-btn");
 const playAgainBtnEl = document.getElementById("play-again-btn");
+const leaderboardScreenEl = document.getElementById("leaderboard-screen");
+const leaderboardRowsEl = document.getElementById("leaderboard-rows");
+const leaderboardCloseBtnEl = document.getElementById("leaderboard-close-btn");
 
 let splashDismissed = false;
 let splashTimerId = null;
@@ -93,6 +100,90 @@ export function showSummaryCard() {
   }
 }
 
+export function populatePlayerSelect(roster, selectedName, practiceValue, onChange) {
+  if (!playerSelectEl) return;
+  playerSelectEl.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "— Pick your name —";
+  playerSelectEl.appendChild(placeholder);
+
+  const practiceOpt = document.createElement("option");
+  practiceOpt.value = practiceValue;
+  practiceOpt.textContent = "Practice (not recorded)";
+  if (selectedName === practiceValue) practiceOpt.selected = true;
+  playerSelectEl.appendChild(practiceOpt);
+
+  roster.forEach(function (name) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    if (name === selectedName) opt.selected = true;
+    playerSelectEl.appendChild(opt);
+  });
+
+  playerSelectEl.addEventListener("change", function () {
+    onChange(playerSelectEl.value);
+  });
+}
+
+export function getSelectedPlayerName() {
+  return playerSelectEl ? playerSelectEl.value : "";
+}
+
+export function setSaveStatus(text, tone) {
+  if (!summarySaveStatusEl) return;
+  summarySaveStatusEl.textContent = text || "";
+  summarySaveStatusEl.className = "save-status" + (tone ? " " + tone : "");
+}
+
+export function openLeaderboardModal(rows, currentPlayer, errorText) {
+  if (!leaderboardScreenEl || !leaderboardRowsEl) return;
+  leaderboardRowsEl.innerHTML = "";
+
+  if (errorText) {
+    const empty = document.createElement("div");
+    empty.className = "lb-empty";
+    empty.textContent = errorText;
+    leaderboardRowsEl.appendChild(empty);
+  } else if (!rows || rows.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "lb-empty";
+    empty.textContent = "No scores yet — shoot a round!";
+    leaderboardRowsEl.appendChild(empty);
+  } else {
+    rows.forEach(function (row, idx) {
+      const el = document.createElement("div");
+      el.className = "lb-row" + (row.player_name === currentPlayer ? " me" : "");
+
+      const rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = String(idx + 1);
+
+      const info = document.createElement("div");
+      info.className = "lb-name";
+      info.textContent = row.player_name;
+      const meta = document.createElement("span");
+      meta.className = "lb-meta";
+      meta.textContent =
+        row.rounds_played + (row.rounds_played === 1 ? " round" : " rounds") +
+        " • Best " + row.best_round;
+      info.appendChild(meta);
+
+      const score = document.createElement("span");
+      score.className = "lb-score";
+      score.textContent = String(row.total_score);
+
+      el.appendChild(rank);
+      el.appendChild(info);
+      el.appendChild(score);
+      leaderboardRowsEl.appendChild(el);
+    });
+  }
+
+  leaderboardScreenEl.classList.remove("hidden");
+}
+
 export function initHud(callbacks) {
   if (splashScreenEl) {
     splashScreenEl.addEventListener("pointerdown", function (e) {
@@ -118,6 +209,27 @@ export function initHud(callbacks) {
         summaryScreenEl.classList.add("hidden");
       }
       callbacks.onPlayAgain();
+    });
+  }
+
+  if (startLeaderboardBtnEl) {
+    startLeaderboardBtnEl.addEventListener("pointerdown", function (e) {
+      e.stopPropagation();
+      if (callbacks.onOpenLeaderboard) callbacks.onOpenLeaderboard();
+    });
+  }
+
+  if (summaryLeaderboardBtnEl) {
+    summaryLeaderboardBtnEl.addEventListener("pointerdown", function (e) {
+      e.stopPropagation();
+      if (callbacks.onOpenLeaderboard) callbacks.onOpenLeaderboard();
+    });
+  }
+
+  if (leaderboardCloseBtnEl) {
+    leaderboardCloseBtnEl.addEventListener("pointerdown", function (e) {
+      e.stopPropagation();
+      if (leaderboardScreenEl) leaderboardScreenEl.classList.add("hidden");
     });
   }
 }

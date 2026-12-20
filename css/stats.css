@@ -1,0 +1,330 @@
+/* =====================================================================
+   STATS PAGE — HARD-EDGED ARCADE SCOREBOARD (READ-ONLY)
+   Shares the exact same palette & typography as css/style.css
+   ===================================================================== */
+:root {
+  --color-black: #111111;
+  --color-chalk: #F2F2F2;
+  --color-amber: #FFB000;
+  --color-swish: #8A2BE2;
+  --color-make: #22C55E;
+  --color-miss: rgba(242, 242, 242, 0.35);
+  --color-shadow: #000000;
+
+  --font-display: "Archivo Narrow", sans-serif;
+  --font-digits: "DSEG7 Classic", "Archivo Narrow", monospace;
+
+  --border-width: 3px;
+  --rule-width: 2px;
+  --shadow-hard: 6px 6px 0 var(--color-shadow);
+  --shadow-press: 4px;
+  --shadow-none: 0 0 0 var(--color-shadow);
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--color-black);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.stats-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header bar */
+.stats-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
+  padding: 14px 18px;
+}
+
+.stats-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+.stats-sub {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--color-chalk);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: var(--border-width) solid var(--color-chalk);
+  background: var(--color-black);
+  color: var(--color-chalk);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--color-shadow);
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: var(--shadow-none);
+}
+
+.btn-amber {
+  background: var(--color-amber);
+  color: var(--color-black);
+}
+
+.btn-swish {
+  background: var(--color-swish);
+  color: var(--color-chalk);
+}
+
+.btn-filter.active {
+  background: var(--color-amber);
+  color: var(--color-black);
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-note {
+  font-size: 14px;
+  text-transform: uppercase;
+  color: var(--color-miss);
+}
+
+/* Summary KPI strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.kpi-card {
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
+  padding: 14px 16px;
+}
+
+.kpi-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--color-chalk);
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: var(--font-digits);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--color-amber);
+}
+
+/* Section panels */
+.panel {
+  background: var(--color-black);
+  border: var(--border-width) solid var(--color-chalk);
+  box-shadow: var(--shadow-hard);
+  padding: 16px 18px;
+}
+
+.panel-title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  text-transform: uppercase;
+  color: var(--color-amber);
+  border-bottom: var(--rule-width) solid var(--color-chalk);
+  padding-bottom: 8px;
+}
+
+/* Superlatives grid */
+.awards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.award-card {
+  border: var(--rule-width) solid var(--color-chalk);
+  padding: 12px;
+  background: var(--color-black);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.award-card.accent-swish { border-color: var(--color-swish); }
+.award-card.accent-make { border-color: var(--color-make); }
+.award-card.accent-amber { border-color: var(--color-amber); }
+
+.award-tag {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+.award-card.accent-swish .award-tag { color: var(--color-swish); }
+.award-card.accent-make .award-tag { color: var(--color-make); }
+
+.award-winner {
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--color-chalk);
+}
+
+.award-stat {
+  font-family: var(--font-digits);
+  font-size: 16px;
+  color: var(--color-amber);
+  margin-top: 2px;
+}
+
+.award-desc {
+  font-size: 13px;
+  color: var(--color-miss);
+}
+
+/* Honorable Mentions list */
+.hm-list {
+  margin-top: 14px;
+  border-top: var(--rule-width) solid var(--color-chalk);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hm-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 242, 242, 0.25);
+}
+
+.hm-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.hm-title {
+  color: var(--color-amber);
+  text-transform: uppercase;
+}
+
+.hm-text {
+  color: var(--color-chalk);
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: var(--rule-width) solid var(--color-chalk);
+  white-space: nowrap;
+}
+
+th {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+td.num,
+th.num {
+  text-align: right;
+}
+
+td.digits {
+  font-family: var(--font-digits);
+  font-size: 15px;
+}
+
+td.amber {
+  color: var(--color-amber);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-right: 4px;
+  border: 1px solid var(--color-chalk);
+}
+
+.tag-swish { background: var(--color-swish); color: var(--color-chalk); border-color: var(--color-chalk); }
+.tag-make { background: var(--color-make); color: var(--color-black); border-color: var(--color-black); }
+.tag-miss { background: var(--color-black); color: var(--color-miss); border-color: var(--color-miss); }
+
+.empty-state {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--color-chalk);
+  font-size: 16px;
+  text-transform: uppercase;
+}
