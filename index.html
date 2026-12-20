@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Free Throw 3D Prototype</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Gem Studios intro splash screen (auto-fades to Start screen) -->
+  <div id="splash-screen" role="dialog" aria-label="Gem Studios">
+    <svg class="splash-gem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gemTop" x1="20" y1="15" x2="80" y2="45" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f5d0fe" />
+          <stop offset="100%" stop-color="#a855f7" />
+        </linearGradient>
+        <linearGradient id="gemLeft" x1="10" y1="40" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7c3aed" />
+          <stop offset="100%" stop-color="#4c1d95" />
+        </linearGradient>
+        <linearGradient id="gemRight" x1="50" y1="40" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f472b6" />
+          <stop offset="100%" stop-color="#9333ea" />
+        </linearGradient>
+      </defs>
+      <polygon points="30,18 70,18 90,42 10,42" fill="url(#gemTop)" />
+      <polygon points="10,42 50,42 50,88" fill="url(#gemLeft)" />
+      <polygon points="50,42 90,42 50,88" fill="url(#gemRight)" />
+      <polygon points="30,18 50,42 10,42" fill="#ffffff" fill-opacity="0.22" />
+      <polygon points="30,18 70,18 50,42" fill="#ffffff" fill-opacity="0.34" />
+    </svg>
+    <div class="splash-brand">
+      <div class="splash-title">Gem Studios</div>
+      <div class="splash-sub">Presents</div>
+    </div>
+  </div>
+
+  <!-- Full-viewport 3D game area -->
+  <div id="game-container">
+    <canvas id="scene-canvas"></canvas>
+  </div>
+
+  <!-- Full-screen color flash overlay (driven by performance.now deltas) -->
+  <div id="screen-flash" aria-hidden="true"></div>
+
+  <!-- HUD overlay -->
+  <div id="hud-layer">
+    <div class="hud-top">
+      <div class="hud-pill" id="hud-throw">1 / 3</div>
+      <div class="hud-top-right">
+        <div class="hud-pill" id="hud-score">SCORE 0</div>
+        <button id="mute-btn" class="hud-icon-btn" type="button" aria-label="Toggle mute">
+          <svg id="mute-icon-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="mute-icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="gear-btn" class="hud-icon-btn" type="button" aria-label="Open tuning panel" style="display: none;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="pass-badge" id="pass-readout" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Pop-animated shot result label -->
+  <div id="result-pop" aria-live="polite"></div>
+
+  <!-- Bonus unlocked banner -->
+  <div id="bonus-banner" aria-live="assertive">
+    <div class="bonus-title">BONUS!</div>
+    <div class="bonus-sub">Swish x2 &bull; Make +15</div>
+  </div>
+
+  <!-- Timing Meter in the lower third -->
+  <div id="meter-wrapper">
+    <div id="meter-toast" aria-live="polite">Just tap!</div>
+    <div id="meter-bar" aria-label="Timing meter">
+      <div id="zone-make" class="meter-zone"></div>
+      <div id="zone-swish" class="meter-zone"></div>
+      <div id="meter-indicator"></div>
+    </div>
+    <div id="meter-hint">Tap anywhere to shoot</div>
+  </div>
+
+  <!-- Start screen (unlocks Web Audio on iOS in Pass 5) -->
+  <div id="start-screen" class="overlay-screen">
+    <div class="overlay-card">
+      <h1 class="overlay-title">Carnival Free Throw</h1>
+      <p class="overlay-sub">
+        3 shots per round. Make all 3 to unlock the Bonus throw for up to 120 points.
+      </p>
+      <button id="start-btn" class="primary-btn" type="button">Start</button>
+    </div>
+  </div>
+
+  <!-- End-of-round summary card -->
+  <div id="summary-screen" class="overlay-screen hidden">
+    <div class="overlay-card">
+      <h2 class="overlay-title">Round Complete</h2>
+      <div id="summary-rows" class="summary-rows"></div>
+      <div class="summary-total">
+        <span>FINAL SCORE</span>
+        <span class="score-val" id="summary-final-score">0</span>
+      </div>
+      <button id="play-again-btn" class="primary-btn" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Pass 5: Live Tuning Panel overlay (only enabled with ?dev=1) -->
+  <div id="tuning-screen" class="overlay-screen hidden">
+    <div class="overlay-card tuning-card">
+      <div class="tuning-header">
+        <h2 class="tuning-title">Tuning Panel</h2>
+        <button id="tuning-close-btn" class="tuning-close-btn" type="button">Done</button>
+      </div>
+      <div id="tuning-sliders"></div>
+      <div class="tuning-group">
+        <label class="toggle-row" for="debug-toggle">
+          <span>Show Debug Readout (stop, outcome, FPS)</span>
+          <input id="debug-toggle" type="checkbox" />
+        </label>
+      </div>
+      <div class="tuning-actions">
+        <button id="copy-config-btn" class="secondary-btn" type="button">Copy config</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
