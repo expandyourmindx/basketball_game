@@ -458,6 +458,15 @@ canvas {
   box-shadow: var(--shadow-none);
 }
 
+.primary-btn:disabled {
+  background: var(--color-black);
+  color: var(--color-miss);
+  border-color: var(--color-miss);
+  box-shadow: var(--shadow-none);
+  cursor: not-allowed;
+  transform: none;
+}
+
 .summary-rows {
   display: flex;
   flex-direction: column;

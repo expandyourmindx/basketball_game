@@ -122,7 +122,15 @@ export function populatePlayerSelect(roster, selectedName, practiceValue, onChan
     playerSelectEl.appendChild(opt);
   });
 
+  function syncStartButtonState() {
+    if (!startBtnEl) return;
+    startBtnEl.disabled = !playerSelectEl.value;
+  }
+
+  syncStartButtonState();
+
   playerSelectEl.addEventListener("change", function () {
+    syncStartButtonState();
     onChange(playerSelectEl.value);
   });
 }
@@ -195,6 +203,7 @@ export function initHud(callbacks) {
   if (startBtnEl) {
     startBtnEl.addEventListener("pointerdown", function (e) {
       e.stopPropagation();
+      if (startBtnEl.disabled) return;
       if (startScreenEl) {
         startScreenEl.classList.add("hidden");
       }
