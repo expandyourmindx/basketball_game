@@ -367,9 +367,6 @@ export function updateShotAnimation(dt, callbacks) {
     triggerHaptic([28, 45, 36]); // Double pulse on swish
     triggerMadeShotFx("swish", shotAnim.isBonus);
     playSound("swish");
-    if (shotAnim.isBonus) {
-      playSound("crowdSwell");
-    }
   } else if (shotAnim.outcome === "make" && !shotAnim.netTriggered && u >= 0.72) {
     shotAnim.netTriggered = true;
     triggerNetJiggle(0.065, false);

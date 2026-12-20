@@ -2,7 +2,7 @@
    MAIN
    Bootstrap, time-based game loop, visibility pause, and state machine.
    ===================================================================== */
-import { initAudioUI, unlockAudio } from "./audio.js";
+import { initAudioUI, playSound, unlockAudio } from "./audio.js";
 import { updateVisualFx, spawnMeterSlice } from "./fx.js";
 import {
   getSelectedPlayerName,
@@ -83,6 +83,8 @@ function resetRound() {
 
 function finishRoundAndSave() {
   gamePhase = "summary";
+  playSound("buzzer");
+  playSound("crowdSwell");
   showSummaryCard();
 
   const playerName = getSelectedPlayerName() || getSavedPlayerName();

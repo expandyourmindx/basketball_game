@@ -1,13 +1,93 @@
 /* =====================================================================
    AUDIO
-   All synthesized placeholder sounds routed through playSound(name).
+   Sample-backed sound pools routed through playSound(name).
+   Preloads on audio unlock; falls back to synth if a sample isn't loaded.
    ===================================================================== */
 let audioCtx = null;
 let isMuted = false;
+let preloadStarted = false;
+
+const SOUND_POOLS = {
+  swish: [
+    "audio/untitled%20-%20Net%20Swish%201.wav",
+    "audio/untitled%20-%20Net%20Swish%202.wav",
+    "audio/untitled%20-%20Net%20Swish%203.wav",
+    "audio/untitled%20-%20Net%20Swish%204.wav",
+  ],
+  rimClank: [
+    "audio/untitled%20-%20Rim%20Clank.wav",
+  ],
+  backboardThud: [
+    "audio/untitled%20-%20Backboard%20Hit.wav",
+  ],
+  floorBounce: [
+    "audio/untitled%20-%20Floor%20Bounce%201.wav",
+    "audio/untitled%20-%20Floor%20Bounce%202.wav",
+    "audio/untitled%20-%20Floor%20Bounce%203.wav",
+    "audio/untitled%20-%20Floor%20Bounce%204.wav",
+    "audio/untitled%20-%20Floor%20Bounce%205.wav",
+    "audio/untitled%20-%20Floor%20Bounce%206.wav",
+    "audio/untitled%20-%20Floor%20Bounce%207.wav",
+  ],
+  crowdSwell: [
+    "audio/Crowd%20Swell.mp3",
+  ],
+  buzzer: [
+    "audio/Buzzer.mp3",
+  ],
+};
+
+const sampleBuffers = {};
+const poolIndex = {};
 
 const muteBtnEl = document.getElementById("mute-btn");
 const muteIconOnEl = document.getElementById("mute-icon-on");
 const muteIconOffEl = document.getElementById("mute-icon-off");
+
+function preloadSamples() {
+  if (preloadStarted || !audioCtx) return;
+  preloadStarted = true;
+
+  Object.keys(SOUND_POOLS).forEach(function (name) {
+    const urls = SOUND_POOLS[name];
+    sampleBuffers[name] = [];
+    poolIndex[name] = 0;
+
+    urls.forEach(function (url) {
+      fetch(url)
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.arrayBuffer();
+        })
+        .then(function (data) {
+          return audioCtx.decodeAudioData(data);
+        })
+        .then(function (buffer) {
+          sampleBuffers[name].push(buffer);
+        })
+        .catch(function () {
+          // Ignore individual sample load errors; synth fallback stays active
+        });
+    });
+  });
+}
+
+function playSampleFromPool(name, gainLevel, now) {
+  const buffers = sampleBuffers[name];
+  if (!buffers || buffers.length === 0) return false;
+
+  const idx = poolIndex[name] % buffers.length;
+  poolIndex[name] = (idx + 1) % buffers.length;
+
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffers[idx];
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(gainLevel, now);
+  src.connect(gain);
+  gain.connect(audioCtx.destination);
+  src.start(now);
+  return true;
+}
 
 export function unlockAudio() {
   try {
@@ -25,6 +105,8 @@ export function unlockAudio() {
     src.buffer = buf;
     src.connect(audioCtx.destination);
     src.start(0);
+
+    preloadSamples();
   } catch (err) {
     // Ignore audio initialization errors on restricted devices
   }
@@ -48,7 +130,9 @@ export function playSound(name) {
     const now = audioCtx.currentTime;
 
     if (name === "swish") {
-      // Filtered noise burst for the net snap
+      if (playSampleFromPool("swish", 0.9, now)) return;
+
+      // Filtered noise burst fallback
       const src = audioCtx.createBufferSource();
       src.buffer = createNoiseBuffer(0.28);
 
@@ -69,7 +153,9 @@ export function playSound(name) {
       src.start(now);
       src.stop(now + 0.28);
     } else if (name === "rimClank") {
-      // Metallic dual-oscillator ping
+      if (playSampleFromPool("rimClank", 0.9, now)) return;
+
+      // Metallic dual-oscillator ping fallback
       const freqs = [340, 615];
       freqs.forEach(function (f, idx) {
         const osc = audioCtx.createOscillator();
@@ -87,7 +173,9 @@ export function playSound(name) {
         osc.stop(now + 0.21);
       });
     } else if (name === "backboardThud") {
-      // Low woody thud
+      if (playSampleFromPool("backboardThud", 0.9, now)) return;
+
+      // Low woody thud fallback
       const osc = audioCtx.createOscillator();
       osc.type = "sine";
       osc.frequency.setValueAtTime(135, now);
@@ -102,7 +190,9 @@ export function playSound(name) {
       osc.start(now);
       osc.stop(now + 0.17);
     } else if (name === "floorBounce") {
-      // Soft boardwalk bounce
+      if (playSampleFromPool("floorBounce", 0.85, now)) return;
+
+      // Soft boardwalk bounce fallback
       const osc = audioCtx.createOscillator();
       osc.type = "sine";
       osc.frequency.setValueAtTime(105, now);
@@ -117,7 +207,9 @@ export function playSound(name) {
       osc.start(now);
       osc.stop(now + 0.15);
     } else if (name === "crowdSwell") {
-      // Warm filtered noise cheer swell on bonus swish
+      if (playSampleFromPool("crowdSwell", 0.75, now)) return;
+
+      // Warm filtered noise cheer swell fallback
       const src = audioCtx.createBufferSource();
       src.buffer = createNoiseBuffer(1.1);
 
@@ -138,6 +230,8 @@ export function playSound(name) {
       gain.connect(audioCtx.destination);
       src.start(now);
       src.stop(now + 1.1);
+    } else if (name === "buzzer") {
+      playSampleFromPool("buzzer", 0.65, now);
     }
   } catch (err) {
     // Ignore playback errors
