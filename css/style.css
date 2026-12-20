@@ -563,6 +563,16 @@ canvas {
   gap: 10px;
 }
 
+.rules-link {
+  display: block;
+  padding: 6px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-amber);
+  text-decoration: underline;
+}
+
 .save-status {
   min-height: 18px;
   margin-bottom: 12px;

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Rules — Free Throw 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/stats.css" />
+</head>
+<body>
+  <div class="stats-shell">
+    <header class="stats-header">
+      <div class="stats-title-wrap">
+        <h1 class="stats-title">How To Play</h1>
+        <div class="stats-sub">Rules &amp; scoring &bull; Free Throw 3D</div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-amber" href="./">Back to Game</a>
+        <a class="btn btn-swish" href="stats.html">Contest Stats</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2 class="panel-title">Quick Start</h2>
+      <div class="hm-list" style="margin-top: 0; border-top: none; padding-top: 0;">
+        <div class="hm-item">
+          <span class="hm-title">1. Pick Your Name</span>
+          <span class="hm-text">Choose your name from the dropdown before hitting Start. Your pick saves on your device.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">2. Just Tap To Shoot</span>
+          <span class="hm-text">Tap anywhere on the screen when the white bar lines up with the green or purple zone. Swiping or flicking won't use a throw.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">3. Three Shots Per Round</span>
+          <span class="hm-text">Shot 1 is widest and still. Shots 2 and 3 get smaller, faster, and start drifting left and right.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">4. Want To Warm Up?</span>
+          <span class="hm-text">Select <strong>Practice (not recorded)</strong> at the top of the dropdown — zero scores get saved.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Scoring</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Result</th>
+              <th>Zone On Meter</th>
+              <th class="num">Regular Shot</th>
+              <th class="num">Bonus Shot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag tag-swish">SWISH</span></td>
+              <td>Purple center</td>
+              <td class="num digits amber">+20</td>
+              <td class="num digits amber">X2</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-make">MAKE</span></td>
+              <td>Green zone</td>
+              <td class="num digits amber">+15</td>
+              <td class="num digits amber">+15</td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-miss">MISS</span></td>
+              <td>Outside green</td>
+              <td class="num digits">0</td>
+              <td class="num digits">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Bonus Unlock</div>
+        <div class="kpi-value">3/3</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Max Score</div>
+        <div class="kpi-value">120</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bonus Rule</div>
+        <div class="kpi-value" style="font-family: var(--font-display); font-size: 24px;">MAKE ALL 3</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Bonus Example</h2>
+      <div class="hm-list" style="margin-top: 0; border-top: none; padding-top: 0;">
+        <div class="hm-item">
+          <span class="hm-title">Swish + Swish + Make</span>
+          <span class="hm-text">20 + 20 + 15 = <strong>55 pts</strong> (all 3 made — Bonus unlocked!)</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">Then Bonus Swish</span>
+          <span class="hm-text">55 &times; 2 = <strong>110 pts total</strong>.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">Perfect Round</span>
+          <span class="hm-text">Swish (20) + Swish (20) + Swish (20) = 60 &times; 2 = <strong>120 pts</strong>.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">Bonus Miss</span>
+          <span class="hm-text">You keep everything you already scored from Shots 1–3.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Contest Notes</h2>
+      <div class="hm-list" style="margin-top: 0; border-top: none; padding-top: 0;">
+        <div class="hm-item">
+          <span class="hm-title">Honor System</span>
+          <span class="hm-text">Play your official rounds as you earn them from qualifying sales. Every official round counts toward your monthly total.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">Auto-Saved</span>
+          <span class="hm-text">Your score posts automatically when a round ends. Check live standings and awards anytime on the Contest Stats page.</span>
+        </div>
+        <div class="hm-item">
+          <span class="hm-title">Fair Timing</span>
+          <span class="hm-text">Tap position is measured from the exact moment your finger hits the screen, so slower phones get the same timing as fast ones.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
