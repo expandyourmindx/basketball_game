@@ -5,7 +5,6 @@
    ===================================================================== */
 let audioCtx = null;
 let isMuted = false;
-let preloadStarted = false;
 
 const SOUND_POOLS = {
   swish: [
@@ -37,36 +36,69 @@ const SOUND_POOLS = {
   ],
 };
 
+const rawAudioData = {};
 const sampleBuffers = {};
 const poolIndex = {};
+let fetchStarted = false;
+let decodeStarted = false;
 
 const muteBtnEl = document.getElementById("mute-btn");
 const muteIconOnEl = document.getElementById("mute-icon-on");
 const muteIconOffEl = document.getElementById("mute-icon-off");
 
-function preloadSamples() {
-  if (preloadStarted || !audioCtx) return;
-  preloadStarted = true;
+function decodePrefetchedSamples() {
+  if (!audioCtx || decodeStarted) return;
+  decodeStarted = true;
 
   Object.keys(SOUND_POOLS).forEach(function (name) {
-    const urls = SOUND_POOLS[name];
+    if (!sampleBuffers[name]) sampleBuffers[name] = [];
+    if (poolIndex[name] === undefined) poolIndex[name] = 0;
+
+    const list = rawAudioData[name] || [];
+    list.forEach(function (arrBuf) {
+      if (!arrBuf || arrBuf.byteLength === 0) return;
+      // slice(0) so decodeAudioData never detaches the cached copy
+      audioCtx
+        .decodeAudioData(arrBuf.slice(0))
+        .then(function (buffer) {
+          sampleBuffers[name].push(buffer);
+        })
+        .catch(function () {
+          // Ignore decode errors; synth fallback stays active
+        });
+    });
+  });
+}
+
+function prefetchRawSamples() {
+  if (fetchStarted) return;
+  fetchStarted = true;
+
+  Object.keys(SOUND_POOLS).forEach(function (name) {
+    rawAudioData[name] = [];
     sampleBuffers[name] = [];
     poolIndex[name] = 0;
 
-    urls.forEach(function (url) {
+    SOUND_POOLS[name].forEach(function (url) {
       fetch(url)
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.arrayBuffer();
         })
         .then(function (data) {
-          return audioCtx.decodeAudioData(data);
-        })
-        .then(function (buffer) {
-          sampleBuffers[name].push(buffer);
+          rawAudioData[name].push(data);
+          // If AudioContext already exists, decode right away
+          if (audioCtx) {
+            audioCtx
+              .decodeAudioData(data.slice(0))
+              .then(function (buffer) {
+                sampleBuffers[name].push(buffer);
+              })
+              .catch(function () {});
+          }
         })
         .catch(function () {
-          // Ignore individual sample load errors; synth fallback stays active
+          // Ignore fetch errors; synth fallback stays active
         });
     });
   });
@@ -91,13 +123,25 @@ function playSampleFromPool(name, gainLevel, now) {
 
 export function unlockAudio() {
   try {
+    // Allow playback even when iOS Silent switch is engaged (Safari 17+)
+    if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+      navigator.audioSession.type = "playback";
+    }
+  } catch (err) {
+    // Ignore on browsers without audioSession support
+  }
+
+  try {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       audioCtx = new Ctx();
     }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
+    if (audioCtx.state !== "running") {
+      const resumePromise = audioCtx.resume();
+      if (resumePromise && typeof resumePromise.catch === "function") {
+        resumePromise.catch(function () {});
+      }
     }
     // Play a tiny silent buffer to reliably unlock Web Audio on iOS
     const buf = audioCtx.createBuffer(1, 1, 22050);
@@ -106,7 +150,8 @@ export function unlockAudio() {
     src.connect(audioCtx.destination);
     src.start(0);
 
-    preloadSamples();
+    prefetchRawSamples();
+    decodePrefetchedSamples();
   } catch (err) {
     // Ignore audio initialization errors on restricted devices
   }
@@ -239,6 +284,28 @@ export function playSound(name) {
 }
 
 export function initAudioUI() {
+  // Prefetch raw sample bytes immediately so Shot 1 is instant on mobile
+  prefetchRawSamples();
+
+  // iOS Safari & Android Chrome reliably unlock Web Audio on pointerup/touchend/click
+  const unlockEvents = ["pointerup", "touchend", "click", "keydown"];
+  function onAnyGesture() {
+    if (!audioCtx || audioCtx.state !== "running") {
+      unlockAudio();
+    }
+  }
+  unlockEvents.forEach(function (evt) {
+    document.addEventListener(evt, onAnyGesture, { passive: true, capture: true });
+  });
+
+  // Re-resume if returning from background or phone call
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && audioCtx && audioCtx.state !== "running") {
+      const p = audioCtx.resume();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    }
+  });
+
   if (!muteBtnEl) return;
   muteBtnEl.addEventListener("pointerdown", function (e) {
     e.stopPropagation();

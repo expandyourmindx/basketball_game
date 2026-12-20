@@ -573,6 +573,12 @@ canvas {
   text-decoration: underline;
 }
 
+.sound-note {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--color-miss);
+}
+
 .save-status {
   min-height: 18px;
   margin-bottom: 12px;
